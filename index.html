@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F4F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="점심 룰렛" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="오늘 점심 뭐 먹을까요?" />
+  <meta property="og:description" content="카테고리랑 배달 조건 골라서 돌리는 우리 회사 점심 룰렛" />
+  <title>오늘 점심 뭐 먹을까요</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg-canvas: #F2F4F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F9FAFB;
+      --bg-press: #E5E8EB;
+
+      --text-primary: #191F28;
+      --text-secondary: #4E5968;
+      --text-tertiary: #8B95A1;
+      --text-disabled: #B0B8C1;
+
+      --border-hairline: #E5E8EB;
+      --border-strong: #D1D6DB;
+
+      --blue-500: #3182F6;
+      --blue-600: #1B64DA;
+      --blue-50: #E8F3FF;
+      --red-500: #F04452;
+      --red-50: #FFEBEE;
+      --green-600: #03B26C;
+      --green-50: #E7F9F1;
+
+      --radius-surface: 24px;
+      --radius-cta: 16px;
+      --radius-control: 12px;
+      --radius-chip: 999px;
+
+      --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      letter-spacing: -0.015em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--blue-500);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(242, 244, 246, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      height: 60px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .wordmark-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--blue-500);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-action {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-action:hover {
+      background-color: var(--bg-press);
+      color: var(--text-primary);
+    }
+
+    .icon-action:active {
+      transform: scale(0.97);
+    }
+
+    .icon-action.active-tint {
+      color: var(--blue-600);
+      background-color: var(--blue-50);
+    }
+
+    /* Main Layout */
+    .shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 20px 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .shell {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+        padding: 8px 16px calc(48px + env(safe-area-inset-bottom));
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .beggar-avatar {
+        width: 52px;
+        height: 52px;
+      }
+      .speech-bubble {
+        padding: 11px 14px;
+      }
+      .speech-text {
+        font-size: 15px;
+      }
+    }
+
+    /* Beggar Speech Bubble Banner */
+    .beggar-banner {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 2px 2px 0;
+    }
+
+    .beggar-avatar {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      background: var(--bg-surface);
+      border: 1.5px solid #B5D5FF;
+      box-shadow: 0 4px 12px rgba(49, 130, 246, 0.1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .beggar-avatar:active {
+      transform: scale(0.94);
+    }
+
+    .beggar-avatar.plead {
+      animation: beggarPlead 0.48s ease;
+    }
+
+    @keyframes beggarPlead {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-3px) rotate(-6deg); }
+      50% { transform: translateY(0) rotate(6deg); }
+      75% { transform: translateY(-2px) rotate(-4deg); }
+    }
+
+    .speech-bubble {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: #E8F3FF;
+      border: 1.5px solid #90C2FF;
+      box-shadow: 0 4px 14px rgba(49, 130, 246, 0.13);
+      color: var(--text-primary);
+      text-align: left;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      background: #E8F3FF;
+      border-left: 1.5px solid #90C2FF;
+      border-bottom: 1.5px solid #90C2FF;
+      transform: translateY(-50%) rotate(45deg);
+      border-radius: 0 0 0 3px;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .speech-bubble:hover {
+      background: #DCEBFF;
+      border-color: var(--blue-500);
+    }
+
+    .speech-bubble:hover::before {
+      background: #DCEBFF;
+      border-left-color: var(--blue-500);
+      border-bottom-color: var(--blue-500);
+    }
+
+    .speech-bubble:active {
+      transform: scale(0.985);
+    }
+
+    .speech-text {
+      position: relative;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .speech-hint {
+      position: relative;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--blue-500);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Surface */
+    .surface {
+      background: var(--bg-surface);
+      border-radius: var(--radius-surface);
+      padding: 28px;
+    }
+
+    @media (max-width: 520px) {
+      .surface {
+        padding: 22px 18px;
+        border-radius: 22px;
+      }
+    }
+
+    /* Left: Roulette Hero */
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .hero-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .hero-subtitle strong {
+      color: var(--blue-500);
+      font-weight: 700;
+    }
+
+    .chance-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-chip);
+      background: var(--bg-canvas);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .chance-pill.exhausted {
+      background: var(--red-50);
+      color: var(--red-500);
+    }
+
+    /* Wheel Stage */
+    .wheel-stage {
+      position: relative;
+      width: min(352px, 78vw);
+      height: min(352px, 78vw);
+      margin: 4px auto 26px;
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 26px;
+      height: 32px;
+      transform-origin: 50% 6px;
+      transition: transform 0.06s ease-out;
+    }
+
+    .wheel-pointer.tick {
+      transform: translateX(-50%) rotate(-14deg);
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 4px solid var(--bg-canvas);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      z-index: 5;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wheel-hub:hover:not(:disabled) {
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+
+    .wheel-hub:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .wheel-hub:disabled {
+      color: var(--text-disabled);
+    }
+
+    /* Primary & Secondary CTAs */
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 54px;
+      border-radius: var(--radius-cta);
+      background: var(--blue-500);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-600);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-primary:disabled {
+      background: var(--border-hairline);
+      color: var(--text-disabled);
+    }
+
+    .btn-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-control);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-press);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary:disabled {
+      color: var(--text-disabled);
+    }
+
+    .btn-danger-tint {
+      background: var(--red-50);
+      color: var(--red-500);
+    }
+
+    .btn-danger-tint:hover:not(:disabled) {
+      background: #FFD8DC;
+      color: var(--red-500);
+    }
+
+    /* Inline Winner Reveal */
+    .winner-banner {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--bg-subtle);
+      display: none;
+    }
+
+    .winner-banner.show {
+      display: block;
+      animation: sheetReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .winner-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue-500);
+    }
+
+    .winner-name {
+      margin-top: 4px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .winner-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .winner-note {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .winner-actions {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .winner-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Right: Quiet Segmented Control Sheet */
+    .panel-surface {
+      padding: 20px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-canvas);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .seg-btn {
+      height: 38px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .seg-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+
+    .seg-btn.active .seg-count {
+      color: var(--blue-500);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Filter Blocks */
+    .section-block + .section-block {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--bg-canvas);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .text-btn {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .text-btn:hover {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .text-btn.blue {
+      color: var(--blue-500);
+    }
+
+    .text-btn.blue:hover {
+      background: var(--blue-50);
+    }
+
+    /* Chips */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-chip);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+
+    .chip:hover {
+      background: var(--bg-press);
+    }
+
+    .chip:active {
+      transform: scale(0.97);
+    }
+
+    .chip.selected {
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+
+    .chip-num {
+      font-size: 12px;
+      opacity: 0.72;
+    }
+
+    /* Setting Rows (Toss List Style) */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 1px solid var(--bg-canvas);
+    }
+
+    .setting-label {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .setting-desc {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    .setting-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .inline-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    /* Toss Switch */
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--border-strong);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--blue-500);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(20px);
+    }
+
+    /* Reroll Mini Segmented */
+    .mini-seg {
+      display: inline-flex;
+      background: var(--bg-canvas);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .mini-seg button {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .mini-seg button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Menu List */
+    .menu-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .add-menu-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      background: var(--blue-50);
+      color: var(--blue-600);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .add-menu-btn:hover {
+      background: #D6E9FF;
+    }
+
+    .add-menu-btn:active {
+      transform: scale(0.97);
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 460px;
+      overflow-y: auto;
+      margin: 0 -8px;
+      padding: 0 8px;
+    }
+
+    .menu-list::-webkit-scrollbar,
+    .history-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .menu-list::-webkit-scrollbar-thumb,
+    .history-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      transition: background-color 0.12s ease;
+    }
+
+    .menu-row:hover {
+      background: var(--bg-subtle);
+    }
+
+    .menu-row.dimmed {
+      opacity: 0.45;
+    }
+
+    .menu-row-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .toss-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .toss-check:checked {
+      background: var(--blue-500);
+      border-color: var(--blue-500);
+    }
+
+    .toss-check:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .menu-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .menu-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .menu-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .cat-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+    }
+
+    .status-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--red-50);
+      color: var(--red-500);
+    }
+
+    .menu-sub {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .row-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text-tertiary);
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .row-icon-btn:hover {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .row-icon-btn.danger:hover {
+      background: var(--red-50);
+      color: var(--red-500);
+    }
+
+    .menu-footer-links {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-link-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 4px;
+    }
+
+    .history-row + .history-row {
+      border-top: 1px solid var(--bg-canvas);
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .latest-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue-500);
+      flex-shrink: 0;
+    }
+
+    .history-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .history-time {
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-box {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: 14px;
+    }
+
+    .empty-box strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 31, 40, 0.44);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (max-width: 520px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border-radius: 24px;
+      padding: 26px 24px 24px;
+      animation: sheetReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 520px) {
+      .modal-sheet {
+        max-width: 100%;
+        border-radius: 24px 24px 0 0;
+        padding-bottom: 28px;
+      }
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .field + .field {
+      margin-top: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 15px;
+      color: var(--text-primary);
+      transition: border-color 0.14s ease;
+    }
+
+    .field input[type="text"]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--blue-500);
+    }
+
+    .modal-actions {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr;
+      gap: 8px;
+    }
+
+    .modal-actions .btn-primary,
+    .modal-actions .btn-secondary {
+      height: 48px;
+      border-radius: 14px;
+      font-size: 15px;
+    }
+
+    /* Confetti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Toast (Toss dark pill) */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark">
+        <span class="wordmark-dot" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v9l6 3"></path>
+          </svg>
+        </span>
+        <span>점심 룰렛</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-action" id="soundToggleBtn" aria-label="효과음 전환">
+          <svg id="soundIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span id="soundLabel">소리 켜짐</span>
+        </button>
+        <button type="button" class="icon-action active-tint" id="openAddTopBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>메뉴 추가</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Manager Lunch Money Reminder Banner -->
+    <div class="beggar-banner">
+      <button type="button" class="beggar-avatar" id="beggarAvatarBtn" aria-label="밥값 독촉 캐릭터">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <!-- Patched beanie -->
+          <path d="M16 25C16 14 23 9 32 9C41 9 48 14 48 25H16Z" fill="#6B7684" />
+          <rect x="33" y="13" width="8" height="6" rx="1.5" fill="#8B95A1" />
+          <path d="M35 15L39 17M39 15L35 17" stroke="#4E5968" stroke-width="1.2" stroke-linecap="round" />
+          <rect x="14" y="22" width="36" height="5" rx="2.5" fill="#4E5968" />
+          <!-- Face -->
+          <circle cx="32" cy="34" r="15" fill="#FFE4CC" />
+          <!-- Messy bangs -->
+          <path d="M21 25L24 29L27 25L32 29L36 25L41 28L43 24" fill="#333D4B" />
+          <!-- Pleading puppy eyes -->
+          <circle cx="26" cy="34" r="2.7" fill="#191F28" />
+          <circle cx="25.2" cy="33" r="1" fill="#FFFFFF" />
+          <circle cx="38" cy="34" r="2.7" fill="#191F28" />
+          <circle cx="37.2" cy="33" r="1" fill="#FFFFFF" />
+          <!-- Tiny teardrop -->
+          <path d="M23.5 38.2C23.5 39.4 22.6 40.3 21.6 40.3C20.6 40.3 19.7 39.4 19.7 38.2C19.7 37.1 21.6 35.3 21.6 35.3C21.6 35.3 23.5 37.1 23.5 38.2Z" fill="#3182F6" />
+          <!-- Cheeks -->
+          <ellipse cx="22" cy="37.5" rx="2.2" ry="1.2" fill="#FFB3B8" opacity="0.6" />
+          <ellipse cx="42" cy="37.5" rx="2.2" ry="1.2" fill="#FFB3B8" opacity="0.6" />
+          <!-- Trembling mouth -->
+          <path d="M29 40.5Q30.5 39.3 32 40.5Q33.5 41.7 35 40.5" stroke="#4E5968" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <!-- Empty tin rice bowl held up -->
+          <path d="M18 47H46L42.5 56.5C41.8 58 40.3 59 38.6 59H25.4C23.7 59 22.2 58 21.5 56.5L18 47Z" fill="#B0B8C1" />
+          <ellipse cx="32" cy="47" rx="14" ry="2.8" fill="#D1D6DB" />
+          <ellipse cx="32" cy="47" rx="10.5" ry="1.5" fill="#8B95A1" />
+          <!-- Tiny hands holding bowl -->
+          <circle cx="19" cy="50.5" r="3.4" fill="#FFE4CC" />
+          <circle cx="45" cy="50.5" r="3.4" fill="#FFE4CC" />
+        </svg>
+      </button>
+      <button type="button" class="speech-bubble" id="beggarBubbleBtn" title="클릭하면 독촉 문구가 복사돼요">
+        <span class="speech-text">과장님 돈 보내주세요!! 🥺🥣</span>
+        <span class="speech-hint">눌러서 복사</span>
+      </button>
+    </div>
+
+    <!-- Left Surface: Primary Focus (Roulette & Action) -->
+    <section class="surface" aria-label="점심 룰렛">
+      <div class="hero-head">
+        <div>
+          <h1 class="hero-title">오늘 점심,<br />어디서 시킬까요?</h1>
+          <p class="hero-subtitle">선택된 후보 <strong class="tabular" id="candidateCount">0개</strong> 중에서 골라요</p>
+        </div>
+        <span class="chance-pill tabular" id="remainingSpinsBadge">남은 기회 3/3</span>
+      </div>
+
+      <div class="wheel-stage">
+        <svg class="wheel-pointer" id="wheelPointer" viewBox="0 0 26 32" aria-hidden="true">
+          <path d="M13 31L2.5 11.5A10.5 10.5 0 1 1 23.5 11.5L13 31Z" fill="#191F28" />
+          <circle cx="13" cy="11.5" r="3.5" fill="#FFFFFF" />
+        </svg>
+        <canvas id="wheelCanvas" width="720" height="720"></canvas>
+        <button type="button" class="wheel-hub" id="centerSpinBtn">돌리기</button>
+      </div>
+
+      <div class="cta-stack">
+        <button type="button" class="btn-primary" id="spinBtn">룰렛 돌리기</button>
+        <div class="btn-secondary-row">
+          <button type="button" class="btn-secondary" id="shuffleBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+            </svg>
+            <span>순서 섞기</span>
+          </button>
+          <button type="button" class="btn-secondary" id="resetSpinsBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>기회 초기화</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="winner-banner" id="resultBox" aria-live="polite">
+        <div class="winner-kicker">오늘의 점심으로 결정됐어요</div>
+        <div class="winner-name" id="resultName">-</div>
+        <div class="winner-meta" id="resultMeta"></div>
+        <p class="winner-note" id="resultNote" hidden></p>
+        <div class="winner-actions">
+          <button type="button" class="btn-primary" style="height: 44px; font-size: 14px; border-radius: 12px;" id="copyResultBtn">결과 복사하기</button>
+          <button type="button" class="btn-secondary" id="excludeWinnerBtn">이 메뉴 빼고 다시</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Surface: Quiet Segmented Sheet -->
+    <section class="surface panel-surface" aria-label="조건 및 메뉴 관리">
+      <div class="segmented" role="tablist" aria-label="관리 탭">
+        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-tab="filter">조건</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-tab="menus">
+          메뉴판 <span class="seg-count tabular" id="totalMenuBadge">0</span>
+        </button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-tab="history">
+          기록 <span class="seg-count tabular" id="historyCountBadge">0</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Filters & Rules -->
+      <div class="tab-pane active" id="pane-filter" role="tabpanel">
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">카테고리</h2>
+            <button type="button" class="text-btn blue" id="toggleAllCatBtn">전체 해제</button>
+          </div>
+          <div class="chip-wrap" id="categoryChips"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">배달 조건</h2>
+            <button type="button" class="text-btn" id="resetFiltersBtn">필터 초기화</button>
+          </div>
+          <div class="chip-wrap" id="tagChips"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">최근 먹은 메뉴 제외</div>
+              <div class="setting-desc" id="excludeRecentDesc">가장 최근 당첨된 1개 메뉴를 빼고 돌려요</div>
+            </div>
+            <div class="setting-right">
+              <select class="inline-select" id="recentCountSelect" aria-label="제외할 최근 메뉴 개수">
+                <option value="1">1개</option>
+                <option value="2">2개</option>
+                <option value="3">3개</option>
+              </select>
+              <label class="switch">
+                <input type="checkbox" id="excludeRecentToggle" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">다시 돌리기 제한</div>
+              <div class="setting-desc">무한 리롤을 막을 횟수를 정해요</div>
+            </div>
+            <div class="mini-seg" id="rerollLimitGroup" role="group" aria-label="다시 돌리기 제한">
+              <button type="button" data-limit="0">없음</button>
+              <button type="button" data-limit="1">1회</button>
+              <button type="button" data-limit="2">2회</button>
+              <button type="button" data-limit="3">3회</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Menu Manager -->
+      <div class="tab-pane" id="pane-menus" role="tabpanel">
+        <div class="menu-toolbar">
+          <button type="button" class="add-menu-btn" id="openAddModalBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>새 메뉴 추가</span>
+          </button>
+          <button type="button" class="text-btn" id="enableAllMenuBtn">모두 포함</button>
+        </div>
+
+        <div class="menu-list" id="menuList"></div>
+
+        <div class="menu-footer-links">
+          <div class="footer-link-group">
+            <button type="button" class="text-btn" id="exportBtn">JSON 내보내기</button>
+            <button type="button" class="text-btn" id="importBtn">불러오기</button>
+            <input type="file" id="importFileInput" accept=".json" hidden />
+          </div>
+          <button type="button" class="text-btn" id="restoreDefaultBtn">기본 메뉴로 복원</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: History -->
+      <div class="tab-pane" id="pane-history" role="tabpanel">
+        <div class="section-head">
+          <h2 class="section-title">최근 당첨 내역</h2>
+          <button type="button" class="text-btn" id="clearHistoryBtn">기록 비우기</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Modal Sheet -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 class="modal-title" id="modalTitle">메뉴 추가하기</h2>
+      <form id="menuForm">
+        <input type="hidden" id="editMenuId" />
+        <div class="field">
+          <label for="menuNameInput">식당 또는 메뉴 이름</label>
+          <input type="text" id="menuNameInput" placeholder="예: 엽기떡볶이, 서브웨이, 돈까스" required maxlength="30" />
+        </div>
+        <div class="field">
+          <label for="menuCategoryInput">카테고리</label>
+          <select id="menuCategoryInput"></select>
+        </div>
+        <div class="field">
+          <label>배달 조건 태그</label>
+          <div class="chip-wrap" id="modalTagChips"></div>
+        </div>
+        <div class="field">
+          <label for="menuNoteInput">메모 (선택)</label>
+          <input type="text" id="menuNoteInput" placeholder="배달비나 추천 메뉴를 적어두세요" maxlength="50" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closeModalBtn">닫기</button>
+          <button type="submit" class="btn-primary" id="saveMenuBtn">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =====================================================
+    // 1. Constants & Initial Office Menu Data
+    // =====================================================
+    const STORAGE_KEY = "office_lunch_roulette_v3";
+    const LEGACY_STORAGE_KEYS = ["office_lunch_roulette_v2", "office_lunch_roulette_v1"];
+
+    const CATEGORIES = [
+      "한식",
+      "도시락·분식",
+      "중식",
+      "일식",
+      "양식·버거",
+      "기타"
+    ];
+
+    const ALL_TAGS = [
+      "배달빠름",
+      "간편식",
+      "가성비",
+      "든든함",
+      "해장추천"
+    ];
+
+    // Calibrated Toss-inspired wheel palette (clean contrast, no garish neon)
+    const WHEEL_COLORS = [
+      "#3182F6", "#00B894", "#5B7FFF", "#FF8A3D",
+      "#4E5968", "#20C997", "#6C5CE7", "#F04452",
+      "#1B64DA", "#F59F00", "#00A8E8", "#7950F2",
+      "#0CA678", "#3B5BDB", "#E8590C", "#1098AD"
+    ];
+
+    const DEFAULT_MENUS = [
+      { id: "m1", name: "한솥도시락", category: "도시락·분식", tags: ["배달빠름", "가성비"], note: "가성비 있게 빠르게", enabled: true },
+      { id: "m2", name: "본도시락", category: "도시락·분식", tags: ["든든함"], note: "구성이 깔끔한 도시락", enabled: true },
+      { id: "m3", name: "김밥", category: "도시락·분식", tags: ["간편식", "가성비"], note: "가볍게 한 끼", enabled: true },
+      { id: "m12", name: "핫도그", category: "도시락·분식", tags: ["배달빠름", "간편식", "가성비"], note: "빠르고 간편하게", enabled: true },
+      { id: "m13", name: "이삭토스트", category: "양식·버거", tags: ["배달빠름", "간편식", "가성비"], note: "달달하고 든든한 토스트", enabled: true },
+      { id: "m14", name: "만두", category: "도시락·분식", tags: ["가성비", "든든함"], note: "고기만두·김치만두 조합", enabled: true },
+      { id: "m15", name: "부리또", category: "양식·버거", tags: ["간편식", "든든함"], note: "속 꽉 찬 한 끼", enabled: true },
+      { id: "m16", name: "써브웨이", category: "양식·버거", tags: ["간편식"], note: "가볍고 깔끔한 샌드위치", enabled: true },
+      { id: "m4", name: "버텍스", category: "양식·버거", tags: [], note: "회사 단골 메뉴", enabled: true },
+      { id: "m5", name: "제육", category: "한식", tags: ["든든함", "가성비"], note: "든든한 백반·덮밥", enabled: true },
+      { id: "m6", name: "롯데리아", category: "양식·버거", tags: ["가성비"], note: "간편하게 버거 세트", enabled: true },
+      { id: "m7", name: "맘스터치", category: "양식·버거", tags: ["가성비", "든든함"], note: "두툼한 치킨버거", enabled: true },
+      { id: "m8", name: "설렁탕", category: "한식", tags: ["든든함", "해장추천"], note: "따뜻한 국물 생각날 때", enabled: true },
+      { id: "m9", name: "국밥", category: "한식", tags: ["가성비", "해장추천", "든든함"], note: "속 편하고 든든하게", enabled: true },
+      { id: "m10", name: "볶음밥", category: "중식", tags: ["가성비"], note: "부담 없는 중식 한 그릇", enabled: true },
+      { id: "m11", name: "비빔밥", category: "한식", tags: ["가성비", "든든함"], note: "깔끔하게 비벼 먹는 한 끼", enabled: true }
+    ];
+
+    function cloneDefaultMenus() {
+      return JSON.parse(JSON.stringify(DEFAULT_MENUS));
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getTimeStr() {
+      const d = new Date();
+      return `${getTodayStr()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    // =====================================================
+    // 2. State Management
+    // =====================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const today = getTodayStr();
+          if (parsed.spinDate !== today) {
+            parsed.spinsUsedToday = 0;
+            parsed.spinDate = today;
+          }
+          return {
+            menus: Array.isArray(parsed.menus) ? parsed.menus : cloneDefaultMenus(),
+            selectedCategories: Array.isArray(parsed.selectedCategories) ? parsed.selectedCategories : [...CATEGORIES],
+            selectedTags: Array.isArray(parsed.selectedTags) ? parsed.selectedTags.filter((t) => ALL_TAGS.includes(t)) : [],
+            excludeRecent: Boolean(parsed.excludeRecent),
+            recentExcludeCount: Number(parsed.recentExcludeCount || 1),
+            rerollLimit: parsed.rerollLimit !== undefined ? Number(parsed.rerollLimit) : 2,
+            spinsUsedToday: Number(parsed.spinsUsedToday || 0),
+            spinDate: parsed.spinDate || today,
+            soundOn: parsed.soundOn !== undefined ? Boolean(parsed.soundOn) : true,
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+
+        // Preserve history & preferences if upgrading from previous versions
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          const legacyRaw = localStorage.getItem(legacyKey);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            return {
+              menus: cloneDefaultMenus(),
+              selectedCategories: [...CATEGORIES],
+              selectedTags: [],
+              excludeRecent: Boolean(legacy.excludeRecent),
+              recentExcludeCount: Number(legacy.recentExcludeCount || 1),
+              rerollLimit: legacy.rerollLimit !== undefined ? Number(legacy.rerollLimit) : 2,
+              spinsUsedToday: legacy.spinDate === getTodayStr() ? Number(legacy.spinsUsedToday || 0) : 0,
+              spinDate: getTodayStr(),
+              soundOn: legacy.soundOn !== undefined ? Boolean(legacy.soundOn) : true,
+              history: Array.isArray(legacy.history) ? legacy.history : []
+            };
+          }
+        }
+      } catch (e) {
+        console.warn("State load failed:", e);
+      }
+      return {
+        menus: cloneDefaultMenus(),
+        selectedCategories: [...CATEGORIES],
+        selectedTags: [],
+        excludeRecent: false,
+        recentExcludeCount: 1,
+        rerollLimit: 2,
+        spinsUsedToday: 0,
+        spinDate: getTodayStr(),
+        soundOn: true,
+        history: []
+      };
+    }
+
+    let state = loadState();
+    let currentRotation = 0;
+    let isSpinning = false;
+    let lastWinner = null;
+    let modalSelectedTags = [];
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("State save failed:", e);
+      }
+    }
+
+    // =====================================================
+    // 3. Filtering Helpers
+    // =====================================================
+    function getRecentMenuIds() {
+      if (!state.excludeRecent || state.history.length === 0) return new Set();
+      const ids = [];
+      for (const h of state.history) {
+        if (h.menuId && !ids.includes(h.menuId)) {
+          ids.push(h.menuId);
+          if (ids.length >= state.recentExcludeCount) break;
+        }
+      }
+      return new Set(ids);
+    }
+
+    function getFilteredMenus() {
+      const recentIds = getRecentMenuIds();
+      return state.menus.filter((m) => {
+        if (!m.enabled) return false;
+        if (!state.selectedCategories.includes(m.category)) return false;
+        if (state.selectedTags.length > 0) {
+          const ok = state.selectedTags.every((t) => (m.tags || []).includes(t));
+          if (!ok) return false;
+        }
+        if (recentIds.has(m.id)) return false;
+        return true;
+      });
+    }
+
+    function getMaxSpinsAllowed() {
+      return state.rerollLimit === 0 ? Infinity : state.rerollLimit + 1;
+    }
+
+    // =====================================================
+    // 4. Web Audio (Subtle Tactile Sound)
+    // =====================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTickSound() {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(620, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(260, ctx.currentTime + 0.025);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.028);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.03);
+    }
+
+    function playWinSound() {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      [587.33, 880].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t = ctx.currentTime + idx * 0.09;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+
+    // =====================================================
+    // 5. Canvas Roulette
+    // =====================================================
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const pointerEl = document.getElementById("wheelPointer");
+
+    function drawWheel() {
+      const items = getFilteredMenus();
+      const size = canvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerRadius = size / 2 - 4;
+      const wheelRadius = outerRadius - 10;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Subtle Toss bezel ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+      ctx.fillStyle = "#F2F4F6";
+      ctx.fill();
+
+      if (items.length === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, wheelRadius, 0, Math.PI * 2);
+        ctx.fillStyle = "#F9FAFB";
+        ctx.fill();
+
+        ctx.fillStyle = "#4E5968";
+        ctx.font = '700 28px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("선택된 메뉴가 없어요", cx, cy - 16);
+
+        ctx.fillStyle = "#8B95A1";
+        ctx.font = '500 20px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.fillText("조건 탭에서 카테고리를 선택해 주세요", cx, cy + 20);
+        return;
+      }
+
+      if (items.length === 1) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, wheelRadius, 0, Math.PI * 2);
+        ctx.fillStyle = WHEEL_COLORS[0];
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = '700 36px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(items[0].name, cx, cy - 90);
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / items.length;
+
+      items.forEach((item, i) => {
+        const start = currentRotation + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, wheelRadius, start, end);
+        ctx.closePath();
+
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+
+        // Crisp label along slice center
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#FFFFFF";
+
+        const fontSize = items.length > 12 ? 22 : items.length > 8 ? 25 : 29;
+        ctx.font = `700 ${fontSize}px "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif`;
+
+        let label = item.name;
+        if (label.length > 9) label = label.slice(0, 8) + "…";
+        ctx.fillText(label, wheelRadius - 28, 0);
+        ctx.restore();
+      });
+    }
+
+    function getWinnerIndexAtRotation(rotation, count) {
+      const sliceAngle = (Math.PI * 2) / count;
+      const pointerAngle = 1.5 * Math.PI;
+      const normalized = ((pointerAngle - (rotation % (Math.PI * 2))) + Math.PI * 4) % (Math.PI * 2);
+      return Math.floor(normalized / sliceAngle) % count;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+
+      const items = getFilteredMenus();
+      if (items.length === 0) {
+        showToast("조건에 맞는 메뉴가 없어요. 카테고리를 선택해 주세요.");
+        return;
+      }
+
+      const maxSpins = getMaxSpinsAllowed();
+      if (state.spinsUsedToday >= maxSpins) {
+        showToast("오늘 다시 돌리기 횟수를 모두 썼어요.");
+        return;
+      }
+
+      isSpinning = true;
+      updateSpinButtons();
+
+      const sliceAngle = (Math.PI * 2) / items.length;
+      const extraSpins = 5 + Math.floor(Math.random() * 3);
+      let randomOffset = Math.random() * Math.PI * 2;
+
+      const margin = Math.min(0.05, sliceAngle * 0.12);
+      const tentative = currentRotation + extraSpins * Math.PI * 2 + randomOffset;
+      const rel = ((1.5 * Math.PI - (tentative % (Math.PI * 2))) + Math.PI * 4) % (Math.PI * 2);
+      const mod = rel % sliceAngle;
+      if (mod < margin) randomOffset -= margin;
+      if (sliceAngle - mod < margin) randomOffset += margin;
+
+      const startRotation = currentRotation;
+      const totalDelta = extraSpins * Math.PI * 2 + randomOffset;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duration = reducedMotion ? 450 : 3800;
+      const startTime = performance.now();
+      let lastTickIndex = getWinnerIndexAtRotation(currentRotation, items.length);
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function frame(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        currentRotation = startRotation + totalDelta * easeOutQuart(progress);
+        drawWheel();
+
+        const idx = getWinnerIndexAtRotation(currentRotation, items.length);
+        if (idx !== lastTickIndex && !reducedMotion) {
+          lastTickIndex = idx;
+          playTickSound();
+          pointerEl.classList.add("tick");
+          setTimeout(() => pointerEl.classList.remove("tick"), 60);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          isSpinning = false;
+          currentRotation = currentRotation % (Math.PI * 2);
+          const winIdx = getWinnerIndexAtRotation(currentRotation, items.length);
+          onSpinComplete(items[winIdx]);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    function onSpinComplete(winner) {
+      lastWinner = winner;
+      state.spinsUsedToday += 1;
+      state.spinDate = getTodayStr();
+      state.history.unshift({
+        menuId: winner.id,
+        name: winner.name,
+        category: winner.category,
+        time: getTimeStr()
+      });
+      if (state.history.length > 30) state.history = state.history.slice(0, 30);
+      saveState();
+
+      playWinSound();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        launchConfetti();
+      }
+      showWinner(winner);
+      renderAll();
+    }
+
+    function showWinner(winner) {
+      const box = document.getElementById("resultBox");
+      document.getElementById("resultName").textContent = winner.name;
+
+      const metaParts = [`<span class="cat-tag">${escapeHtml(winner.category)}</span>`];
+      (winner.tags || []).forEach((t) => {
+        metaParts.push(`<span class="cat-tag" style="background:var(--blue-50); color:var(--blue-600);">#${escapeHtml(t)}</span>`);
+      });
+      document.getElementById("resultMeta").innerHTML = metaParts.join("");
+
+      const noteEl = document.getElementById("resultNote");
+      if (winner.note) {
+        noteEl.textContent = winner.note;
+        noteEl.hidden = false;
+      } else {
+        noteEl.hidden = true;
+      }
+
+      box.classList.remove("show");
+      void box.offsetWidth;
+      box.classList.add("show");
+    }
+
+    // =====================================================
+    // 6. Refined Confetti
+    // =====================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let particles = [];
+    let confettiRunning = false;
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      particles = [];
+      const colors = ["#3182F6", "#00B894", "#FF8A3D", "#6C5CE7", "#F04452"];
+
+      for (let i = 0; i < 56; i++) {
+        particles.push({
+          x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 140,
+          y: window.innerHeight * 0.34,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 10 - 3,
+          size: Math.random() * 5 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          life: 1
+        });
+      }
+
+      if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(tickConfetti);
+      }
+    }
+
+    function tickConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.3;
+        p.rot += p.vr;
+        p.life -= 0.015;
+        if (p.life > 0) {
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(p.life, 0);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
+          cCtx.restore();
+        }
+      });
+      particles = particles.filter((p) => p.life > 0 && p.y < confettiCanvas.height + 24);
+      if (particles.length > 0) {
+        requestAnimationFrame(tickConfetti);
+      } else {
+        confettiRunning = false;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // =====================================================
+    // 7. Rendering
+    // =====================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCategoryChips() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = CATEGORIES.map((cat) => {
+        const count = state.menus.filter((m) => m.category === cat).length;
+        const selected = state.selectedCategories.includes(cat);
+        return `
+          <button type="button" class="chip ${selected ? "selected" : ""}" data-cat="${cat}">
+            <span>${cat}</span>
+            <span class="chip-num tabular">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      const allSelected = state.selectedCategories.length === CATEGORIES.length;
+      document.getElementById("toggleAllCatBtn").textContent = allSelected ? "전체 해제" : "전체 선택";
+    }
+
+    function renderTagChips() {
+      const wrap = document.getElementById("tagChips");
+      wrap.innerHTML = ALL_TAGS.map((tag) => {
+        const selected = state.selectedTags.includes(tag);
+        return `<button type="button" class="chip ${selected ? "selected" : ""}" data-tag="${tag}">#${tag}</button>`;
+      }).join("");
+    }
+
+    function renderMenuList() {
+      const list = document.getElementById("menuList");
+      const activeIds = new Set(getFilteredMenus().map((m) => m.id));
+      const recentIds = getRecentMenuIds();
+
+      document.getElementById("totalMenuBadge").textContent = state.menus.length;
+
+      if (state.menus.length === 0) {
+        list.innerHTML = `
+          <div class="empty-box">
+            <strong>등록된 메뉴가 없어요</strong>
+            상단 메뉴 추가 버튼으로 자주 시키는 식당을 넣어보세요.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.menus.map((m) => {
+        const isInWheel = activeIds.has(m.id);
+        const isRecentOut = recentIds.has(m.id);
+        const dimmed = !m.enabled || !isInWheel;
+        const tagsStr = (m.tags || []).map((t) => `#${escapeHtml(t)}`).join(" ");
+
+        return `
+          <div class="menu-row ${dimmed ? "dimmed" : ""}">
+            <div class="menu-row-main">
+              <input type="checkbox" class="toss-check" data-toggle-id="${m.id}" ${m.enabled ? "checked" : ""} aria-label="${escapeHtml(m.name)} 포함 여부" />
+              <div class="menu-info">
+                <div class="menu-title-line">
+                  <span class="menu-name">${escapeHtml(m.name)}</span>
+                  <span class="cat-tag">${escapeHtml(m.category)}</span>
+                  ${isRecentOut ? `<span class="status-tag">최근 제외</span>` : ""}
+                </div>
+                ${(tagsStr || m.note) ? `
+                  <div class="menu-sub">
+                    ${tagsStr ? `<span>${tagsStr}</span>` : ""}
+                    ${m.note ? `<span>${escapeHtml(m.note)}</span>` : ""}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="row-icon-btn" data-edit-id="${m.id}" aria-label="${escapeHtml(m.name)} 수정">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </button>
+              <button type="button" class="row-icon-btn danger" data-delete-id="${m.id}" aria-label="${escapeHtml(m.name)} 삭제">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6M14 11v6"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      document.getElementById("historyCountBadge").textContent = state.history.length;
+
+      if (state.history.length === 0) {
+        list.innerHTML = `
+          <div class="empty-box">
+            <strong>아직 돌린 기록이 없어요</strong>
+            룰렛을 돌리면 날짜별로 여기에 기록돼요.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.history.slice(0, 15).map((h, i) => `
+        <div class="history-row">
+          <div class="history-left">
+            ${i === 0 ? `<span class="latest-dot" aria-hidden="true"></span>` : ""}
+            <span class="history-name">${escapeHtml(h.name)}</span>
+            <span class="cat-tag">${escapeHtml(h.category)}</span>
+          </div>
+          <span class="history-time tabular">${escapeHtml(h.time)}</span>
+        </div>
+      `).join("");
+    }
+
+    function updateSpinButtons() {
+      const items = getFilteredMenus();
+      const maxSpins = getMaxSpinsAllowed();
+      const remaining = maxSpins === Infinity ? Infinity : Math.max(0, maxSpins - state.spinsUsedToday);
+
+      document.getElementById("candidateCount").textContent = `${items.length}개`;
+
+      const pill = document.getElementById("remainingSpinsBadge");
+      if (maxSpins === Infinity) {
+        pill.textContent = `무제한 (${state.spinsUsedToday}회)`;
+        pill.classList.remove("exhausted");
+      } else {
+        pill.textContent = `남은 기회 ${remaining}/${maxSpins}`;
+        pill.classList.toggle("exhausted", remaining === 0);
+      }
+
+      const disabled = isSpinning || items.length === 0 || remaining === 0;
+      const spinBtn = document.getElementById("spinBtn");
+      const hubBtn = document.getElementById("centerSpinBtn");
+
+      spinBtn.disabled = disabled;
+      hubBtn.disabled = disabled;
+
+      if (isSpinning) {
+        spinBtn.textContent = "고르는 중이에요...";
+      } else if (remaining === 0) {
+        spinBtn.textContent = "오늘 기회를 모두 썼어요";
+      } else if (state.spinsUsedToday > 0) {
+        spinBtn.textContent = "다시 돌리기";
+      } else {
+        spinBtn.textContent = "룰렛 돌리기";
+      }
+    }
+
+    function syncControls() {
+      document.getElementById("excludeRecentToggle").checked = state.excludeRecent;
+      document.getElementById("recentCountSelect").value = String(state.recentExcludeCount);
+      document.getElementById("excludeRecentDesc").textContent =
+        `가장 최근 당첨된 ${state.recentExcludeCount}개 메뉴를 빼고 돌려요`;
+
+      document.querySelectorAll("#rerollLimitGroup button").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.limit) === state.rerollLimit);
+      });
+
+      document.getElementById("soundLabel").textContent = state.soundOn ? "소리 켜짐" : "소리 꺼짐";
+      document.getElementById("soundIcon").innerHTML = state.soundOn
+        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`
+        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+    }
+
+    function renderAll() {
+      syncControls();
+      renderCategoryChips();
+      renderTagChips();
+      renderMenuList();
+      renderHistory();
+      updateSpinButtons();
+      drawWheel();
+    }
+
+    // =====================================================
+    // 8. Toast
+    // =====================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    // =====================================================
+    // 9. Modal Logic
+    // =====================================================
+    const modalEl = document.getElementById("menuModal");
+    const catSelect = document.getElementById("menuCategoryInput");
+    catSelect.innerHTML = CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
+
+    function renderModalTags() {
+      document.getElementById("modalTagChips").innerHTML = ALL_TAGS.map((t) => {
+        const selected = modalSelectedTags.includes(t);
+        return `<button type="button" class="chip ${selected ? "selected" : ""}" data-modal-tag="${t}">#${t}</button>`;
+      }).join("");
+    }
+
+    function openMenuModal(menu = null) {
+      document.getElementById("modalTitle").textContent = menu ? "메뉴 수정하기" : "메뉴 추가하기";
+      document.getElementById("saveMenuBtn").textContent = menu ? "수정 완료" : "추가하기";
+      document.getElementById("editMenuId").value = menu ? menu.id : "";
+      document.getElementById("menuNameInput").value = menu ? menu.name : "";
+      document.getElementById("menuCategoryInput").value = menu ? menu.category : CATEGORIES[0];
+      document.getElementById("menuNoteInput").value = menu ? (menu.note || "") : "";
+      modalSelectedTags = menu ? [...(menu.tags || [])] : [];
+      renderModalTags();
+      modalEl.classList.add("open");
+      setTimeout(() => document.getElementById("menuNameInput").focus(), 50);
+    }
+
+    function closeMenuModal() {
+      modalEl.classList.remove("open");
+    }
+
+    // =====================================================
+    // 10. Event Bindings
+    // =====================================================
+    // Segmented Tabs
+    document.querySelector(".segmented").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tab]");
+      if (!btn) return;
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".seg-btn").forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".tab-pane").forEach((pane) => {
+        pane.classList.toggle("active", pane.id === `pane-${tab}`);
+      });
+    });
+
+    document.getElementById("spinBtn").addEventListener("click", spinWheel);
+    document.getElementById("centerSpinBtn").addEventListener("click", spinWheel);
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      if (isSpinning) return;
+      for (let i = state.menus.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.menus[i], state.menus[j]] = [state.menus[j], state.menus[i]];
+      }
+      saveState();
+      renderAll();
+      showToast("순서를 섞었어요");
+    });
+
+    document.getElementById("resetSpinsBtn").addEventListener("click", () => {
+      state.spinsUsedToday = 0;
+      saveState();
+      renderAll();
+      showToast("오늘 기회를 초기화했어요");
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      syncControls();
+      showToast(state.soundOn ? "효과음을 켰어요" : "효과음을 껐어요");
+    });
+
+    document.getElementById("categoryChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn || isSpinning) return;
+      const cat = btn.dataset.cat;
+      state.selectedCategories = state.selectedCategories.includes(cat)
+        ? state.selectedCategories.filter((c) => c !== cat)
+        : [...state.selectedCategories, cat];
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("toggleAllCatBtn").addEventListener("click", () => {
+      if (isSpinning) return;
+      state.selectedCategories = state.selectedCategories.length === CATEGORIES.length ? [] : [...CATEGORIES];
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("tagChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tag]");
+      if (!btn || isSpinning) return;
+      const tag = btn.dataset.tag;
+      state.selectedTags = state.selectedTags.includes(tag)
+        ? state.selectedTags.filter((t) => t !== tag)
+        : [...state.selectedTags, tag];
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      if (isSpinning) return;
+      state.selectedCategories = [...CATEGORIES];
+      state.selectedTags = [];
+      state.excludeRecent = false;
+      saveState();
+      renderAll();
+      showToast("필터를 초기화했어요");
+    });
+
+    document.getElementById("excludeRecentToggle").addEventListener("change", (e) => {
+      state.excludeRecent = e.target.checked;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("recentCountSelect").addEventListener("change", (e) => {
+      state.recentExcludeCount = Number(e.target.value);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("rerollLimitGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-limit]");
+      if (!btn) return;
+      state.rerollLimit = Number(btn.dataset.limit);
+      saveState();
+      renderAll();
+    });
+
+    // Copy result
+    document.getElementById("copyResultBtn").addEventListener("click", async () => {
+      if (!lastWinner) return;
+      const tagsLine = lastWinner.tags && lastWinner.tags.length > 0
+        ? `\n조건: ${lastWinner.tags.map((t) => "#" + t).join(" ")}`
+        : "";
+      const noteLine = lastWinner.note ? `\n메모: ${lastWinner.note}` : "";
+      const text = `[오늘 점심 결과]\n당첨 메뉴: ${lastWinner.name} (${lastWinner.category})${tagsLine}${noteLine}\n날짜: ${getTodayStr()}`;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("결과를 복사했어요");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("결과를 복사했어요");
+      }
+    });
+
+    document.getElementById("excludeWinnerBtn").addEventListener("click", () => {
+      if (!lastWinner || isSpinning) return;
+      const target = state.menus.find((m) => m.id === lastWinner.id);
+      if (target) {
+        target.enabled = false;
+        saveState();
+        renderAll();
+        showToast(`${target.name} 메뉴를 제외했어요`);
+      }
+    });
+
+    // Menu List Interactions
+    document.getElementById("menuList").addEventListener("change", (e) => {
+      const toggle = e.target.closest("[data-toggle-id]");
+      if (!toggle) return;
+      const menu = state.menus.find((m) => m.id === toggle.dataset.toggleId);
+      if (menu) {
+        menu.enabled = toggle.checked;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("menuList").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-id]");
+      if (editBtn) {
+        const menu = state.menus.find((m) => m.id === editBtn.dataset.editId);
+        if (menu) openMenuModal(menu);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delete-id]");
+      if (delBtn) {
+        const id = delBtn.dataset.deleteId;
+        const menu = state.menus.find((m) => m.id === id);
+        if (menu && confirm(`${menu.name} 메뉴를 삭제할까요?`)) {
+          state.menus = state.menus.filter((m) => m.id !== id);
+          saveState();
+          renderAll();
+          showToast(`${menu.name} 메뉴를 삭제했어요`);
+        }
+      }
+    });
+
+    document.getElementById("enableAllMenuBtn").addEventListener("click", () => {
+      state.menus.forEach((m) => (m.enabled = true));
+      saveState();
+      renderAll();
+      showToast("모든 메뉴를 포함했어요");
+    });
+
+    document.getElementById("restoreDefaultBtn").addEventListener("click", () => {
+      if (confirm("기본 16개 메뉴로 되돌릴까요?")) {
+        state.menus = cloneDefaultMenus();
+        state.selectedCategories = [...CATEGORIES];
+        state.selectedTags = [];
+        saveState();
+        renderAll();
+        showToast("기본 메뉴로 복원했어요");
+      }
+    });
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      if (state.history.length === 0) return;
+      if (confirm("최근 당첨 기록을 모두 비울까요?")) {
+        state.history = [];
+        saveState();
+        renderAll();
+        showToast("기록을 비웠어요");
+      }
+    });
+
+    // Modal Events
+    document.getElementById("openAddTopBtn").addEventListener("click", () => openMenuModal(null));
+    document.getElementById("openAddModalBtn").addEventListener("click", () => openMenuModal(null));
+    document.getElementById("closeModalBtn").addEventListener("click", closeMenuModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeMenuModal();
+    });
+
+    document.getElementById("modalTagChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-modal-tag]");
+      if (!btn) return;
+      const tag = btn.dataset.modalTag;
+      modalSelectedTags = modalSelectedTags.includes(tag)
+        ? modalSelectedTags.filter((t) => t !== tag)
+        : [...modalSelectedTags, tag];
+      renderModalTags();
+    });
+
+    document.getElementById("menuForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editMenuId").value;
+      const name = document.getElementById("menuNameInput").value.trim();
+      const category = document.getElementById("menuCategoryInput").value;
+      const note = document.getElementById("menuNoteInput").value.trim();
+      if (!name) return;
+
+      if (id) {
+        const target = state.menus.find((m) => m.id === id);
+        if (target) {
+          target.name = name;
+          target.category = category;
+          target.tags = [...modalSelectedTags];
+          target.note = note;
+        }
+        showToast(`${name} 메뉴를 수정했어요`);
+      } else {
+        state.menus.unshift({
+          id: "m_" + Date.now(),
+          name,
+          category,
+          tags: [...modalSelectedTags],
+          note,
+          enabled: true
+        });
+        if (!state.selectedCategories.includes(category)) {
+          state.selectedCategories.push(category);
+        }
+        showToast(`${name} 메뉴를 추가했어요`);
+      }
+
+      saveState();
+      closeMenuModal();
+      renderAll();
+    });
+
+    // Export / Import JSON
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = { version: 1, exportedAt: getTimeStr(), menus: state.menus };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `회사점심메뉴_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("메뉴 목록을 내보냈어요");
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = Array.isArray(parsed) ? parsed : parsed.menus;
+          if (!Array.isArray(imported) || imported.length === 0) throw new Error("Invalid");
+          state.menus = imported.map((m, i) => ({
+            id: m.id || `imp_${Date.now()}_${i}`,
+            name: String(m.name || "이름 없음"),
+            category: CATEGORIES.includes(m.category) ? m.category : "기타",
+            tags: Array.isArray(m.tags) ? m.tags : [],
+            note: m.note ? String(m.note) : "",
+            enabled: m.enabled !== undefined ? Boolean(m.enabled) : true
+          }));
+          saveState();
+          renderAll();
+          showToast(`${state.menus.length}개 메뉴를 불러왔어요`);
+        } catch {
+          showToast("올바른 JSON 파일이 아니에요");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    // Beggar Reminder Bubble Interaction
+    async function triggerBeggarReminder() {
+      const avatar = document.getElementById("beggarAvatarBtn");
+      avatar.classList.remove("plead");
+      void avatar.offsetWidth;
+      avatar.classList.add("plead");
+
+      const msg = "과장님 돈 보내주세요!! 🥺🥣";
+      try {
+        await navigator.clipboard.writeText(msg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      showToast("독촉 문구를 복사했어요. 카톡에 붙여넣으세요");
+    }
+
+    document.getElementById("beggarAvatarBtn").addEventListener("click", triggerBeggarReminder);
+    document.getElementById("beggarBubbleBtn").addEventListener("click", triggerBeggarReminder);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalEl.classList.contains("open")) {
+        closeMenuModal();
+      }
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
